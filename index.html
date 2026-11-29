@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Une surprise t'attend... ❤️ 3 Jours en Belgique</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Canvas Confetti pour les animations festives -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts : Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF7F2',
+                        sand: '#F2ECE1',
+                        burgundy: '#6E2639',
+                        burgundyLight: '#8F364D',
+                        softgold: '#C69C53',
+                        forest: '#2E4A3E',
+                        charcoal: '#241E20',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #241E20;
+            overflow-x: hidden;
+        }
+
+        /* Animations douces */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.8s ease-in-out infinite;
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            40% { transform: scale(1); }
+            60% { transform: scale(1.15); }
+        }
+        .animate-heart {
+            animation: pulseHeart 2.2s infinite;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .page-enter {
+            animation: fadeSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Révélation au défilement */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Transition de l'enveloppe d'accueil */
+        .envelope-card {
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.65s ease;
+        }
+        .envelope-opened {
+            transform: scale(1.12) translateY(-45px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Effet billet d'embarquement découpé */
+        .ticket-cutout {
+            position: relative;
+        }
+        .ticket-cutout::before,
+        .ticket-cutout::after {
+            content: '';
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            background-color: #FAF7F2;
+            border-radius: 9999px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .ticket-cutout::before {
+            left: -14px;
+            box-shadow: inset -3px 0 5px rgba(0,0,0,0.06);
+        }
+        .ticket-cutout::after {
+            right: -14px;
+            box-shadow: inset 3px 0 5px rgba(0,0,0,0.06);
+        }
+
+        /* Dégradé sur cartes photos */
+        .photo-gradient {
+            background: linear-gradient(to top, rgba(36, 30, 32, 0.85) 0%, rgba(36, 30, 32, 0.2) 55%, transparent 100%);
+        }
+
+        /* Masquer la barre de défilement horizontale sur la nav mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-burgundy selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- 1. ÉCRAN D'ACCUEIL INTERACTIF (ENVELOPPE / CARTE CADEAU)              -->
+    <!-- ===================================================================== -->
+    <div id="intro-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-cream via-sand to-[#E8DEC8] p-5 transition-opacity duration-700">
+        <!-- Décorations subtiles -->
+        <div class="absolute top-8 left-8 text-softgold/30 text-5xl select-none pointer-events-none">✦</div>
+        <div class="absolute bottom-10 right-10 text-burgundy/15 text-6xl select-none pointer-events-none">❦</div>
+
+        <div id="envelope-box" class="envelope-card max-w-md w-full">
+            <div class="bg-white/95 backdrop-blur-md rounded-[2rem] shadow-2xl border border-softgold/30 p-8 sm:p-11 text-center relative overflow-hidden">
+                <!-- Liseré supérieur bordeaux & or -->
+                <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-burgundy via-softgold to-forest"></div>
+
+                <!-- Cachet de cire / Icône cœur -->
+                <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-burgundy text-softgold flex items-center justify-center shadow-lg shadow-burgundy/25 animate-float border-4 border-sand">
+                    <svg class="w-9 h-9" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+
+                <p class="uppercase tracking-[0.22em] text-xs font-semibold text-softgold mb-2">
+                    Pour toi, mon amour
+                </p>
+                <h1 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mb-4 leading-tight">
+                    Une escapade secrète t'attend...
+                </h1>
+                <p class="text-charcoal/75 text-sm sm:text-base mb-8 leading-relaxed">
+                    J'ai préparé trois jours rien que pour nous deux, entre trésors culturels, nature féerique et flâneries romantiques.
+                </p>
+
+                <button onclick="unveilSurprise()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-burgundy to-burgundyLight hover:opacity-95 text-white font-semibold text-base sm:text-lg shadow-xl shadow-burgundy/25 transform transition-all duration-300 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                    <span>Ouvrir mon cadeau</span>
+                    <span class="text-xl animate-heart">💌</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. APPLICATION PRINCIPALE MULTI-PAGES                                 -->
+    <!-- ===================================================================== -->
+    <div id="main-experience" class="hidden opacity-0 transition-opacity duration-1000 pb-16">
+
+        <!-- BARRE DE NAVIGATION FLOTTANTE ÉLÉGANTE -->
+        <nav class="fixed top-4 inset-x-0 z-40 px-3 sm:px-6 max-w-5xl mx-auto">
+            <div class="bg-white/90 backdrop-blur-md border border-softgold/30 shadow-lg shadow-charcoal/5 rounded-full p-1.5 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar">
+                <button onclick="navigateTo('overview')" id="nav-overview" class="nav-pill shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 bg-burgundy text-white shadow-sm cursor-pointer">
+                    ✨ Résumé
+                </button>
+                <button onclick="navigateTo('day1')" id="nav-day1" class="nav-pill shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 text-charcoal/80 hover:bg-sand cursor-pointer">
+                    🏛️ Jour 1 : Musées
+                </button>
+                <button onclick="navigateTo('day2')" id="nav-day2" class="nav-pill shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 text-charcoal/80 hover:bg-sand cursor-pointer">
+                    🐼 Jour 2 : Pairi Daiza
+                </button>
+                <button onclick="navigateTo('day3')" id="nav-day3" class="nav-pill shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 text-charcoal/80 hover:bg-sand cursor-pointer">
+                    🧺 Jour 3 : Balade & Pique-nique
+                </button>
+                <button onclick="navigateTo('ticket')" id="nav-ticket" class="nav-pill shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-300 text-charcoal/80 hover:bg-sand cursor-pointer">
+                    🎟️ Billet
+                </button>
+            </div>
+        </nav>
+
+        <!-- ================================================================= -->
+        <!-- PAGE 0 : VUE D'ENSEMBLE & RÉSUMÉ DES 3 JOURS                      -->
+        <!-- ================================================================= -->
+        <section id="view-overview" class="page-view page-enter">
+            <!-- HERO ROMANTIQUE PLEIN ÉCRAN BORD À BORD -->
+            <header class="relative w-full min-h-screen flex items-center justify-center overflow-hidden shadow-2xl">
+                <img src="https://images.unsplash.com/photo-1559113202-c916b8e44373?auto=format&fit=crop&w=1920&q=85"
+                     alt="Architecture dorée de la Grand-Place de Bruxelles"
+                     onerror="this.src='https://placehold.co/1920x1080/6E2639/FAF7F2?text=3+Jours+en+Belgique'"
+                     class="absolute inset-0 w-full h-full object-cover object-center">
+                
+                <div class="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/45 to-charcoal/85"></div>
+
+                <div class="relative z-10 max-w-4xl mx-auto px-6 text-center text-white pt-24 pb-16">
+                    <span class="inline-block px-5 py-2 rounded-full bg-white/15 backdrop-blur-md border border-softgold/40 text-xs sm:text-sm font-medium tracking-widest uppercase text-[#F5D99B] mb-6">
+                        ✦ Escapade Romantique • 3 Jours & 2 Nuits ✦
+                    </span>
+
+                    <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold mb-6 leading-tight drop-shadow-lg">
+                        3 jours en <span class="text-[#F5D99B] italic">Belgique</span> à deux
+                        <span class="block text-2xl sm:text-4xl font-normal mt-3 text-white/95">Bruxelles & Pairi Daiza</span>
+                    </h1>
+
+                    <p class="text-base sm:text-xl text-white/90 font-light max-w-2xl mx-auto mb-10 leading-relaxed">
+                        Un voyage imaginé sur-mesure pour nous deux : l'immersion au cœur des musées bruxellois, une journée complète dans les jardins animaliers de Pairi Daiza, et une flânerie amoureuse ponctuée d'un pique-nique royal.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <a href="#resume-cartes" class="px-8 py-4 rounded-2xl bg-cream text-charcoal font-semibold hover:bg-sand transition-all shadow-xl">
+                            Voir le résumé du séjour ↓
+                        </a>
+                        <button onclick="navigateTo('day1')" class="px-8 py-4 rounded-2xl bg-burgundy/90 hover:bg-burgundy text-white border border-softgold/40 font-semibold transition-all shadow-xl cursor-pointer">
+                            Explorer le Jour 1 en détail →
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PRÉSENTATION GÉNÉRALE -->
+            <div class="max-w-3xl mx-auto px-6 pt-20 pb-12 text-center reveal">
+                <span class="text-burgundy font-semibold tracking-[0.2em] uppercase text-xs">Notre Parenthèse</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-charcoal mt-3 mb-5">
+                    Trois journées, trois univers
+                </h2>
+                <p class="text-charcoal/80 text-base sm:text-lg leading-relaxed">
+                    Voici la vue d'ensemble de notre escapade. Clique sur chacune des trois journées ci-dessous pour ouvrir sa page détaillée avec toutes les étapes, les lieux et les photos de ce qui nous attend.
+                </p>
+            </div>
+
+            <!-- LE RÉSUMÉ DE NOTRE ESCAPADE (3 CARTES CLIQUABLES) -->
+            <div id="resume-cartes" class="max-w-6xl mx-auto px-6 pb-20">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- CARTE RÉSUMÉ JOUR 1 -->
+                    <article onclick="navigateTo('day1')" class="group bg-white rounded-[2.2rem] overflow-hidden shadow-xl border border-softgold/25 hover:border-burgundy/40 transition-all duration-500 hover:-translate-y-2 cursor-pointer flex flex-col">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=85"
+                                 alt="Musées et Architecture Art Nouveau à Bruxelles"
+                                 onerror="this.src='https://placehold.co/800x600/C69C53/FAF7F2?text=Jour+1+Musees'"
+                                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 photo-gradient"></div>
+                            <span class="absolute top-4 left-4 px-4 py-1.5 rounded-full bg-burgundy text-white text-xs font-bold uppercase tracking-wider shadow-md">
+                                Jour 1
+                            </span>
+                            <div class="absolute bottom-4 left-5 right-5 text-white">
+                                <p class="text-xs uppercase tracking-widest text-[#F5D99B] font-semibold">Culture & Patrimoine</p>
+                                <h3 class="font-serif text-2xl font-bold mt-0.5">Musées & Trésors Intérieurs</h3>
+                            </div>
+                        </div>
+                        <div class="p-7 flex-1 flex flex-col justify-between">
+                            <div>
+                                <p class="text-charcoal/75 text-sm leading-relaxed mb-5">
+                                    Immersion culturelle au cœur de Bruxelles : visite intérieure de la maison Art nouveau de Victor Horta, découverte des Beaux-Arts et du Musée Magritte, pause brasserie et flânerie sous les Galeries Royales Saint-Hubert.
+                                </p>
+                                <ul class="space-y-2 text-xs text-charcoal/80 mb-6">
+                                    <li class="flex items-center gap-2"><span class="text-softgold">✦</span> Musée Horta & verrières Art Nouveau</li>
+                                    <li class="flex items-center gap-2"><span class="text-softgold">✦</span> Musées des Beaux-Arts & Magritte</li>
+                                    <li class="flex items-center gap-2"><span class="text-softgold">✦</span> Galeries Saint-Hubert & chocolatiers</li>
+                                </ul>
+                            </div>
+                            <span class="inline-flex items-center justify-between w-full px-5 py-3.5 rounded-2xl bg-sand group-hover:bg-burgundy text-charcoal group-hover:text-white font-semibold text-sm transition-colors">
+                                <span>Ouvrir la page du Jour 1</span>
+                                <span>→</span>
+                            </span>
+                        </div>
+                    </article>
+
+                    <!-- CARTE RÉSUMÉ JOUR 2 -->
+                    <article onclick="navigateTo('day2')" class="group bg-white rounded-[2.2rem] overflow-hidden shadow-xl border border-softgold/25 hover:border-forest/40 transition-all duration-500 hover:-translate-y-2 cursor-pointer flex flex-col">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=900&q=85"
+                                 alt="Panda géant à Pairi Daiza"
+                                 onerror="this.src='https://placehold.co/800x600/2E4A3E/FAF7F2?text=Jour+2+Pairi+Daiza'"
+                                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 photo-gradient"></div>
+                            <span class="absolute top-4 left-4 px-4 py-1.5 rounded-full bg-forest text-white text-xs font-bold uppercase tracking-wider shadow-md">
+                                Jour 2
+                            </span>
+                            <div class="absolute bottom-4 left-5 right-5 text-white">
+                                <p class="text-xs uppercase tracking-widest text-[#F5D99B] font-semibold">Journée Entière</p>
+                                <h3 class="font-serif text-2xl font-bold mt-0.5">Au Cœur de Pairi Daiza</h3>
+                            </div>
+                        </div>
+                        <div class="p-7 flex-1 flex flex-col justify-between">
+                            <div>
+                                <p class="text-charcoal/75 text-sm leading-relaxed mb-5">
+                                    Une journée complète pour voyager autour du monde main dans la main au sein du plus beau parc zoologique d'Europe : rencontre avec les pandas géants, jardins chinois, temples balinais, terres polaires et savane africaine.
+                                </p>
+                                <ul class="space-y-2 text-xs text-charcoal/80 mb-6">
+                                    <li class="flex items-center gap-2"><span class="text-forest">✦</span> L'Empire du Milieu & Pandas Géants</li>
+                                    <li class="flex items-center gap-2"><span class="text-forest">✦</span> Royaume de Ganesha & Temples Balinais</li>
+                                    <li class="flex items-center gap-2"><span class="text-forest">✦</span> La Terre du Froid & Savane Africaine</li>
+                                </ul>
+                            </div>
+                            <span class="inline-flex items-center justify-between w-full px-5 py-3.5 rounded-2xl bg-sand group-hover:bg-forest text-charcoal group-hover:text-white font-semibold text-sm transition-colors">
+                                <span>Ouvrir la page du Jour 2</span>
+                                <span>→</span>
+                            </span>
+                        </div>
+                    </article>
+
+                    <!-- CARTE RÉSUMÉ JOUR 3 -->
+                    <article onclick="navigateTo('day3')" class="group bg-white rounded-[2.2rem] overflow-hidden shadow-xl border border-softgold/25 hover:border-burgundy/40 transition-all duration-500 hover:-translate-y-2 cursor-pointer flex flex-col">
+                        <div class="relative h-64 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=900&q=85"
+                                 alt="Pique-nique romantique et balade amoureuse"
+                                 onerror="this.src='https://placehold.co/800x600/6E2639/FAF7F2?text=Jour+3+Pique-nique'"
+                                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            <div class="absolute inset-0 photo-gradient"></div>
+                            <span class="absolute top-4 left-4 px-4 py-1.5 rounded-full bg-softgold text-charcoal text-xs font-bold uppercase tracking-wider shadow-md">
+                                Jour 3
+                            </span>
+                            <div class="absolute bottom-4 left-5 right-5 text-white">
+                                <p class="text-xs uppercase tracking-widest text-[#F5D99B] font-semibold">Romantisme & Douceurs</p>
+                                <h3 class="font-serif text-2xl font-bold mt-0.5">Balade, Pique-nique & Cafés</h3>
+                            </div>
+                        </div>
+                        <div class="p-7 flex-1 flex flex-col justify-between">
+                            <div>
+                                <p class="text-charcoal/75 text-sm leading-relaxed mb-5">
+                                    Une dernière journée placée sous le signe de la douceur : panorama au Mont des Arts, façades dorées de la Grand-Place, pique-nique romantique au Square du Petit Sablon, ruelles des Marolles et pause dans un café historique.
+                                </p>
+                                <ul class="space-y-2 text-xs text-charcoal/80 mb-6">
+                                    <li class="flex items-center gap-2"><span class="text-burgundy">✦</span> Mont des Arts & Grand-Place</li>
+                                    <li class="flex items-center gap-2"><span class="text-burgundy">✦</span> Pique-nique gourmet au Petit Sablon</li>
+                                    <li class="flex items-center gap-2"><span class="text-burgundy">✦</span> Quartier du Sablon & Café Belle Époque</li>
+                                </ul>
+                            </div>
+                            <span class="inline-flex items-center justify-between w-full px-5 py-3.5 rounded-2xl bg-sand group-hover:bg-burgundy text-charcoal group-hover:text-white font-semibold text-sm transition-colors">
+                                <span>Ouvrir la page du Jour 3</span>
+                                <span>→</span>
+                            </span>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- ACCÈS DIRECT AU BILLET DEPUIS LE RÉSUMÉ -->
+                <div class="mt-14 text-center">
+                    <div class="inline-flex flex-col sm:flex-row items-center gap-4 bg-white px-8 py-6 rounded-[2rem] border border-softgold/30 shadow-lg">
+                        <p class="text-sm sm:text-base text-charcoal/80 font-medium">
+                            Tu as parcouru toutes les journées ? Découvre ton billet officiel :
+                        </p>
+                        <button onclick="navigateTo('ticket')" class="px-6 py-3 rounded-xl bg-charcoal hover:bg-burgundy text-white font-semibold text-sm transition-colors cursor-pointer">
+                            Voir mon Billet VIP 🎟️
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PAGE DÉTAILLÉE — JOUR 1 : MUSÉES & TRÉSORS INTÉRIEURS             -->
+        <!-- ================================================================= -->
+        <section id="view-day1" class="page-view hidden page-enter">
+            <!-- En-tête immersif du Jour 1 bord à bord -->
+            <div class="relative w-full h-[62vh] min-h-[420px] flex items-end overflow-hidden shadow-xl">
+                <img src="https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=1800&q=85"
+                     alt="Galerie historique et architecture bruxelloise"
+                     onerror="this.src='https://placehold.co/1800x900/6E2639/FAF7F2?text=Jour+1+Musees+Bruxelles'"
+                     class="absolute inset-0 w-full h-full object-cover object-center">
+                <div class="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/40 to-charcoal/40"></div>
+                <div class="relative z-10 max-w-5xl mx-auto w-full px-6 pt-24 pb-12 text-white">
+                    <button onclick="navigateTo('overview')" class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#F5D99B] hover:underline mb-4 cursor-pointer">
+                        ← Retour au résumé des 3 jours
+                    </button>
+                    <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <span class="px-4 py-1 rounded-full bg-burgundy text-white text-xs font-bold uppercase tracking-wider">Jour 1</span>
+                        <span class="text-sm text-white/80">Bruxelles • Culture & Découvertes Intérieures</span>
+                    </div>
+                    <h2 class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold">
+                        Musées & Trésors Intérieurs de Bruxelles
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Contenu détaillé étape par étape du Jour 1 -->
+            <div class="max-w-5xl mx-auto px-6 py-16 space-y-20">
+
+                <!-- ÉTAPE 1 : MATIN -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-sand text-burgundy font-bold text-xs uppercase tracking-wider">
+                            Étape 1 • Matin
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal">
+                            Le Musée Horta & l'Art Nouveau
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Nous commençons notre immersion culturelle en franchissant les portes de l'ancienne maison et atelier de <strong>Victor Horta</strong>, classée au patrimoine mondial de l'UNESCO.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            À l'intérieur, chaque détail est une œuvre d'art : l'escalier central baigné par une verrière lumineuse, les courbes végétales en fer forgé, les mosaïques délicates, les vitraux colorés et le mobilier dessiné sur-mesure. Une visite intime et fascinante au cœur du berceau de l'Art nouveau.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64">
+                            <img src="https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=80"
+                                 alt="Détails architecturaux et lumière intérieure Art Nouveau"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Art+Nouveau'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64 mt-6">
+                            <img src="https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=700&q=80"
+                                 alt="Escalier sculpté et boiseries d'époque"
+                                 onerror="this.src='https://placehold.co/600x700/6E2639/FAF7F2?text=Verriere+Horta'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 2 : MIDI -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white p-7 sm:p-10 rounded-[2.5rem] shadow-lg border border-softgold/20">
+                    <div class="lg:col-span-5 order-2 lg:order-1">
+                        <div class="rounded-3xl overflow-hidden shadow-md h-72">
+                            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"
+                                 alt="Déjeuner convivial dans une brasserie bruxelloise"
+                                 onerror="this.src='https://placehold.co/800x600/241E20/FAF7F2?text=Brasserie+Belge'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 order-1 lg:order-2 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-sand text-softgold font-bold text-xs uppercase tracking-wider">
+                            Étape 2 • Midi
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">
+                            Pause gourmande au cœur de Bruxelles
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            À l'heure du déjeuner, nous nous installons au chaud dans une brasserie bruxelloise traditionnelle pour goûter aux grands classiques de la gastronomie belge.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <div class="p-3.5 rounded-2xl bg-cream border border-softgold/20">
+                                <span class="text-lg">🍤</span>
+                                <p class="font-semibold text-xs text-charcoal mt-1">Croquettes aux crevettes</p>
+                                <p class="text-[11px] text-charcoal/65">Croustillantes & fondantes</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-cream border border-softgold/20">
+                                <span class="text-lg">🍲</span>
+                                <p class="font-semibold text-xs text-charcoal mt-1">Carbonnade flamande</p>
+                                <p class="text-[11px] text-charcoal/65">Mijotée avec douceur</p>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-cream border border-softgold/20">
+                                <span class="text-lg">🍟</span>
+                                <p class="font-semibold text-xs text-charcoal mt-1">Frites maison belges</p>
+                                <p class="text-[11px] text-charcoal/65">Dorées à la perfection</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 3 : APRÈS-MIDI -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-sand text-burgundy font-bold text-xs uppercase tracking-wider">
+                            Étape 3 • Après-midi
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal">
+                            Les Musées Royaux des Beaux-Arts & Le Musée Magritte
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Direction le quartier royal pour explorer deux collections majeures de l'intérieur : les <strong>Musées Royaux des Beaux-Arts</strong> et le célèbre <strong>Musée Magritte</strong>.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            Nous passerons des chefs-d'œuvre des maîtres flamands (Bruegel, Rubens) à l'univers poétique, mystérieux et décalé de René Magritte — ses ciels nuageux, ses hommes au chapeau melon et ses illusions visuelles qui invitent à rêver ensemble.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64">
+                            <img src="https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=700&q=80"
+                                 alt="Grande galerie des Musées Royaux des Beaux-Arts"
+                                 onerror="this.src='https://placehold.co/600x700/241E20/FAF7F2?text=Beaux-Arts'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64 mt-6">
+                            <img src="https://images.unsplash.com/photo-1577720580479-7d839d829c73?auto=format&fit=crop&w=700&q=80"
+                                 alt="Œuvres d'art et tableaux surréalistes"
+                                 onerror="this.src='https://placehold.co/600x700/6E2639/FAF7F2?text=Musee+Magritte'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 4 : FIN DE JOURNÉE -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-sand/70 p-7 sm:p-10 rounded-[2.5rem] border border-softgold/30">
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1565711561500-49678a10a63f?auto=format&fit=crop&w=700&q=80"
+                                 alt="Verrières des Galeries Royales Saint-Hubert"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Galeries+Saint-Hubert'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=700&q=80"
+                                 alt="Pralines et chocolats fins belges"
+                                 onerror="this.src='https://placehold.co/600x700/6E2639/FAF7F2?text=Chocolats+Belges'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-white text-burgundy font-bold text-xs uppercase tracking-wider">
+                            Étape 4 • Fin de journée
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">
+                            Les Galeries Royales Saint-Hubert & Maîtres Chocolatiers
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            En fin d'après-midi, promenade sous les majestueuses verrières couvertes des <strong>Galeries Royales Saint-Hubert</strong>, l'une des plus anciennes galeries commerçantes d'Europe.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            L'occasion idéale pour entrer chez les célèbres maisons de maîtres chocolatiers belges (Neuhaus, Pierre Marcolini, Mary) et composer ensemble notre ballotin de pralines artisanales pour la soirée.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- NAVIGATION BAS DE PAGE JOUR 1 -->
+                <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-softgold/30">
+                    <button onclick="navigateTo('overview')" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-sand text-charcoal font-semibold text-sm border border-softgold/30 transition-colors cursor-pointer">
+                        ← Retour au résumé
+                    </button>
+                    <button onclick="navigateTo('day2')" class="px-8 py-4 rounded-2xl bg-forest hover:opacity-95 text-white font-semibold text-base shadow-xl shadow-forest/20 transition-all hover:scale-[1.02] cursor-pointer">
+                        Passer au Jour 2 : Pairi Daiza →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PAGE DÉTAILLÉE — JOUR 2 : JOURNÉE ENTIÈRE À PAIRI DAIZA           -->
+        <!-- ================================================================= -->
+        <section id="view-day2" class="page-view hidden page-enter">
+            <!-- En-tête immersif du Jour 2 bord à bord -->
+            <div class="relative w-full h-[62vh] min-h-[420px] flex items-end overflow-hidden shadow-xl">
+                <img src="https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=1800&q=85"
+                     alt="Sanctuaire animalier et jardins de Pairi Daiza"
+                     onerror="this.src='https://placehold.co/1800x900/2E4A3E/FAF7F2?text=Jour+2+Pairi+Daiza'"
+                     class="absolute inset-0 w-full h-full object-cover object-center">
+                <div class="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/35 to-charcoal/40"></div>
+                <div class="relative z-10 max-w-5xl mx-auto w-full px-6 pt-24 pb-12 text-white">
+                    <button onclick="navigateTo('overview')" class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#F5D99B] hover:underline mb-4 cursor-pointer">
+                        ← Retour au résumé des 3 jours
+                    </button>
+                    <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <span class="px-4 py-1 rounded-full bg-forest text-white text-xs font-bold uppercase tracking-wider">Jour 2</span>
+                        <span class="text-sm text-white/80">Journée Complète • Nature & Émerveillement</span>
+                    </div>
+                    <h2 class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold">
+                        Une Journée Entière à Pairi Daiza
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Contenu détaillé étape par étape du Jour 2 -->
+            <div class="max-w-5xl mx-auto px-6 py-16 space-y-20">
+
+                <!-- ÉTAPE 1 : DÈS L'OUVERTURE -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-forest/10 text-forest font-bold text-xs uppercase tracking-wider">
+                            Étape 1 • Dès l'ouverture
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal">
+                            L'Empire du Milieu & Les Pandas Géants
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Nous arrivons dès l'ouverture du parc pour profiter du calme matinal et observer les animaux au moment où ils sont les plus actifs, en commençant par le spectaculaire <strong>Empire du Milieu</strong>.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            Au milieu du plus grand jardin chinois d'Europe — ponctué de ponts en pierre sculptée, de cascades, de pavillons traditionnels et de bambous — nous irons admirer les célèbres <strong>pandas géants</strong>, les pandas roux malicieux et les panthères des neiges.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64">
+                            <img src="https://images.unsplash.com/photo-1527118732049-c88155f2107c?auto=format&fit=crop&w=700&q=80"
+                                 alt="Panda géant dégustant du bambou"
+                                 onerror="this.src='https://placehold.co/600x700/2E4A3E/FAF7F2?text=Panda+Geant'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64 mt-6">
+                            <img src="https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=700&q=80"
+                                 alt="Jardin asiatique traditionnel, pont et pavillon"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Jardin+Chinois'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 2 : FIN DE MATINÉE -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white p-7 sm:p-10 rounded-[2.5rem] shadow-lg border border-forest/15">
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4 order-2 lg:order-1">
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=700&q=80"
+                                 alt="Temple balinais et végétation luxuriante"
+                                 onerror="this.src='https://placehold.co/600x700/2E4A3E/FAF7F2?text=Temple+Balinais'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=700&q=80"
+                                 alt="Éléphants d'Asie dans leur sanctuaire"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Elephants+Asie'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6 space-y-4 order-1 lg:order-2">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-forest/10 text-forest font-bold text-xs uppercase tracking-wider">
+                            Étape 2 • Fin de matinée
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">
+                            Le Royaume de Ganesha & Les Temples Balinais
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Balade main dans la main au cœur de l'Indonésie et de l'Asie du Sud-Est : rizières en terrasses, statues finement ciselées, temples balinais authentiques et bassins fleuris de lotus.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            C'est ici que vivent les majestueux <strong>éléphants d'Asie</strong>, les orangs-outans et les tigres blancs, entourés d'une végétation tropicale dépaysante qui donne l'impression d'être partis à l'autre bout du monde.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 3 : MIDI -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-sand text-softgold font-bold text-xs uppercase tracking-wider">
+                            Étape 3 • Midi
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">
+                            Déjeuner dépaysant au cœur du parc
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Pour reprendre des forces à mi-journée, nous faisons halte dans l'un des restaurants thématiques du parc — avec terrasse ouverte sur les jardins ou vue directe sur les univers animaliers. Un moment calme pour partager nos coups de cœur de la matinée.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-5">
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64">
+                            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
+                                 alt="Pause déjeuner savoureuse en pleine nature"
+                                 onerror="this.src='https://placehold.co/800x600/2E4A3E/FAF7F2?text=Dejeuner+au+Parc'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 4 : APRÈS-MIDI -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-sand/70 p-7 sm:p-10 rounded-[2.5rem] border border-forest/20">
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-white text-forest font-bold text-xs uppercase tracking-wider">
+                            Étape 4 • Après-midi jusqu'à la fermeture
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal">
+                            La Terre du Froid & La Savane Africaine
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            L'après-midi nous emmène des glaces polaires jusqu'aux plaines ensoleillées d'Afrique :
+                        </p>
+                        <ul class="space-y-2.5 text-sm text-charcoal/80">
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-forest font-bold">❄️</span>
+                                <span><strong>La Terre du Froid :</strong> Observation sous-marine fascinante des ours polaires, morses, otaries et manchots.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="text-forest font-bold">🦒</span>
+                                <span><strong>La Terre des Origines :</strong> Grand final au soleil couchant face aux girafes, zèbres, lions, hippopotames et gorilles en liberté visuelle.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=700&q=80"
+                                 alt="Ours polaire majestueux"
+                                 onerror="this.src='https://placehold.co/600x700/241E20/FAF7F2?text=Ours+Polaire'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64 mt-6">
+                            <img src="https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=700&q=80"
+                                 alt="Girafe dans la savane"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Girafe+Savane'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NAVIGATION BAS DE PAGE JOUR 2 -->
+                <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-softgold/30">
+                    <button onclick="navigateTo('day1')" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-sand text-charcoal font-semibold text-sm border border-softgold/30 transition-colors cursor-pointer">
+                        ← Revoir le Jour 1 : Musées
+                    </button>
+                    <button onclick="navigateTo('day3')" class="px-8 py-4 rounded-2xl bg-burgundy hover:opacity-95 text-white font-semibold text-base shadow-xl shadow-burgundy/20 transition-all hover:scale-[1.02] cursor-pointer">
+                        Passer au Jour 3 : Balade & Pique-nique →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PAGE DÉTAILLÉE — JOUR 3 : BALADE AMOUREUSE, PIQUE-NIQUE & CAFÉS   -->
+        <!-- ================================================================= -->
+        <section id="view-day3" class="page-view hidden page-enter">
+            <!-- En-tête immersif du Jour 3 bord à bord -->
+            <div class="relative w-full h-[62vh] min-h-[420px] flex items-end overflow-hidden shadow-xl">
+                <img src="https://images.unsplash.com/photo-1559113202-c916b8e44373?auto=format&fit=crop&w=1800&q=85"
+                     alt="Panorama romantique de Bruxelles"
+                     onerror="this.src='https://placehold.co/1800x900/6E2639/FAF7F2?text=Jour+3+Balade+et+Pique-nique'"
+                     class="absolute inset-0 w-full h-full object-cover object-center">
+                <div class="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/35 to-charcoal/40"></div>
+                <div class="relative z-10 max-w-5xl mx-auto w-full px-6 pt-24 pb-12 text-white">
+                    <button onclick="navigateTo('overview')" class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#F5D99B] hover:underline mb-4 cursor-pointer">
+                        ← Retour au résumé des 3 jours
+                    </button>
+                    <div class="flex flex-wrap items-center gap-3 mb-2">
+                        <span class="px-4 py-1 rounded-full bg-softgold text-charcoal text-xs font-bold uppercase tracking-wider">Jour 3</span>
+                        <span class="text-sm text-white/80">Flânerie Romantique • Pique-Nique • Cafés Historiques</span>
+                    </div>
+                    <h2 class="font-serif text-3xl sm:text-5xl md:text-6xl font-bold">
+                        Balade Amoureuse, Pique-Nique & Cafés Typiques
+                    </h2>
+                </div>
+            </div>
+
+            <!-- Contenu détaillé étape par étape du Jour 3 -->
+            <div class="max-w-5xl mx-auto px-6 py-16 space-y-20">
+
+                <!-- ÉTAPE 1 : MATIN -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-sand text-burgundy font-bold text-xs uppercase tracking-wider">
+                            Étape 1 • Matin
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal">
+                            Panorama au Mont des Arts & Grand-Place
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Pour notre troisième journée, aucun horaire pressant : nous prenons le temps de flâner ensemble en commençant par les jardins géométriques du <strong>Mont des Arts</strong>, qui offrent l'une des plus belles vues panoramiques sur les toits de Bruxelles et la flèche de l'Hôtel de Ville.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            Nous descendons ensuite vers la mythique <strong>Grand-Place</strong> pour admirer de l'extérieur ses façades baroques dorées à l'or fin et ses maisons de corporations sous la lumière du matin.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64">
+                            <img src="https://images.unsplash.com/photo-1559113202-c916b8e44373?auto=format&fit=crop&w=700&q=80"
+                                 alt="Façades dorées de la Grand-Place de Bruxelles"
+                                 onerror="this.src='https://placehold.co/600x700/6E2639/FAF7F2?text=Grand-Place'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64 mt-6">
+                            <img src="https://images.unsplash.com/photo-1583265627959-fb7042f5133b?auto=format&fit=crop&w=700&q=80"
+                                 alt="Panorama et jardins du Mont des Arts"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Mont+des+Arts'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 2 : MIDI (LE PIQUE-NIQUE ROMANTIQUE) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-white p-7 sm:p-10 rounded-[2.5rem] shadow-xl border-2 border-softgold/35">
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4 order-2 lg:order-1">
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?auto=format&fit=crop&w=700&q=80"
+                                 alt="Panier de pique-nique romantique"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Pique-nique'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64 mt-6">
+                            <img src="https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=700&q=80"
+                                 alt="Allées arborées et parc fleuri romantique"
+                                 onerror="this.src='https://placehold.co/600x700/2E4A3E/FAF7F2?text=Petit+Sablon'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6 space-y-4 order-1 lg:order-2">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-burgundy text-white font-bold text-xs uppercase tracking-wider">
+                            Étape 2 • Midi • Moment Complice
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">
+                            Pique-Nique Romantique au Square du Petit Sablon
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Nous préparons un panier garni de produits locaux chez un artisan boulanger-fromager avant de nous installer dans l'écrin intimiste du <strong>Square du Petit Sablon</strong> (ou dans les allées du <strong>Parc de Bruxelles</strong>), entourés de statues, de fontaines et de massifs fleuris.
+                        </p>
+                        <div class="p-4 rounded-2xl bg-cream border border-softgold/30 space-y-2">
+                            <p class="text-xs font-bold uppercase tracking-wider text-burgundy">Au menu de notre panier :</p>
+                            <p class="text-xs sm:text-sm text-charcoal/80">
+                                🥖 Baguette croustillante • 🧀 Fromages belges affinés • 🥓 Charcuterie fine • 🍓 Fraises fraîches & chocolats belges.
+                            </p>
+                            <p class="text-[11px] text-charcoal/60 italic pt-1">
+                                ☔ Plan B douceur : si la météo est fraîche, nous remplaçons le pique-nique par une dégustation de gaufres de Bruxelles chaudes et croustillantes à l'abri !
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 3 : APRÈS-MIDI -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-sand text-burgundy font-bold text-xs uppercase tracking-wider">
+                            Étape 3 • Après-midi
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal">
+                            Flânerie dans le quartier du Sablon & les Marolles
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Après le pique-nique, promenade main dans la main à travers les ruelles pavées et pleines de charme du <strong>Sablon</strong> et du quartier bohème des <strong>Marolles</strong>.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            Entre les vitrines d'antiquaires, les galeries d'art, les fresques murales de bande dessinée et les petites boutiques indépendantes, c'est le quartier idéal pour se perdre à deux et partager une gaufre belge gourmande en chemin.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64">
+                            <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=700&q=80"
+                                 alt="Ruelles charmantes et architecture européenne"
+                                 onerror="this.src='https://placehold.co/600x700/241E20/FAF7F2?text=Ruelles+Sablon'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-lg h-64 mt-6">
+                            <img src="https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=700&q=80"
+                                 alt="Gaufres belges dorées et gourmandes"
+                                 onerror="this.src='https://placehold.co/600x700/C69C53/FAF7F2?text=Gaufres+Belges'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAPE 4 : FIN D'APRÈS-MIDI -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-sand/70 p-7 sm:p-10 rounded-[2.5rem] border border-softgold/30">
+                    <div class="lg:col-span-6 grid grid-cols-2 gap-4">
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=700&q=80"
+                                 alt="Intérieur chaleureux d'un café historique Belle Époque"
+                                 onerror="this.src='https://placehold.co/600x700/6E2639/FAF7F2?text=Cafe+Belle+Epoque'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="rounded-3xl overflow-hidden shadow-md h-64">
+                            <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80"
+                                 alt="Chocolat chaud onctueux et pause complice"
+                                 onerror="this.src='https://placehold.co/600x700/241E20/FAF7F2?text=Chocolat+Chaud'"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-500">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-6 space-y-4">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-white text-burgundy font-bold text-xs uppercase tracking-wider">
+                            Étape 4 • Fin d'après-midi
+                        </span>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">
+                            Pause dans un Café Historique Belle Époque
+                        </h3>
+                        <p class="text-charcoal/80 text-sm sm:text-base leading-relaxed">
+                            Avant de reprendre la route, nous nous installons dans l'atmosphère feutrée d'une adresse bruxelloise mythique comme <strong>Le Cirio</strong> (classé pour son décor Art nouveau de 1886, ses grands miroirs et ses boiseries) ou <strong>À la Mort Subite</strong>.
+                        </p>
+                        <p class="text-charcoal/75 text-sm leading-relaxed">
+                            L'endroit rêvé pour trinquer à ces trois jours ensemble autour d'un chocolat chaud à l'ancienne ou d'une spécialité belge avant le retour.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- NAVIGATION BAS DE PAGE JOUR 3 -->
+                <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-softgold/30">
+                    <button onclick="navigateTo('day2')" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-sand text-charcoal font-semibold text-sm border border-softgold/30 transition-colors cursor-pointer">
+                        ← Revoir le Jour 2 : Pairi Daiza
+                    </button>
+                    <button onclick="navigateTo('ticket')" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-burgundy to-softgold hover:opacity-95 text-white font-semibold text-base shadow-xl shadow-burgundy/20 transition-all hover:scale-[1.02] cursor-pointer">
+                        Découvrir ton Billet d'Embarquement →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- PAGE FINALE : CE QUI EST INCLUS & BILLET D'EMBARQUEMENT INTERACTIF -->
+        <!-- ================================================================= -->
+        <section id="view-ticket" class="page-view hidden page-enter">
+            <div class="max-w-5xl mx-auto px-6 pt-28 pb-16 space-y-14">
+
+                <div class="text-center">
+                    <button onclick="navigateTo('overview')" class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-burgundy hover:underline mb-4 cursor-pointer">
+                        ← Retour au résumé des 3 jours
+                    </button>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold text-charcoal">
+                        Ton Cadeau Tout Compris ✨
+                    </h2>
+                    <p class="text-charcoal/75 text-sm sm:text-base mt-3 max-w-xl mx-auto">
+                        Tu n'as plus qu'à préparer ta valise : chaque détail de ces 3 jours a été pensé et réservé pour nous deux.
+                    </p>
+                </div>
+
+                <!-- CE QUI EST INCLUS -->
+                <div class="bg-charcoal text-cream rounded-[2.5rem] sm:rounded-[3.5rem] p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+                    <div class="absolute -top-16 -right-16 w-64 h-64 bg-burgundy/30 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-16 -left-16 w-64 h-64 bg-forest/30 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-3xl p-6 text-center hover:bg-white/15 transition-colors">
+                            <div class="text-3xl mb-3">🛏️</div>
+                            <h3 class="font-serif text-lg font-bold text-[#F5D99B] mb-1.5">Hébergement Cosy</h3>
+                            <p class="text-cream/75 text-xs leading-relaxed">2 nuits douillettes à Bruxelles pour se reposer à deux.</p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-3xl p-6 text-center hover:bg-white/15 transition-colors">
+                            <div class="text-3xl mb-3">🐼</div>
+                            <h3 class="font-serif text-lg font-bold text-[#F5D99B] mb-1.5">Billets Pairi Daiza</h3>
+                            <p class="text-cream/75 text-xs leading-relaxed">Entrées journée complète pour explorer tous les mondes.</p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-3xl p-6 text-center hover:bg-white/15 transition-colors">
+                            <div class="text-3xl mb-3">🏛️</div>
+                            <h3 class="font-serif text-lg font-bold text-[#F5D99B] mb-1.5">Entrées Musées</h3>
+                            <p class="text-cream/75 text-xs leading-relaxed">Visites intérieures (Horta, Beaux-Arts & Magritte).</p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-3xl p-6 text-center hover:bg-white/15 transition-colors">
+                            <div class="text-3xl mb-3">🧺</div>
+                            <h3 class="font-serif text-lg font-bold text-[#F5D99B] mb-1.5">Panier Pique-nique</h3>
+                            <p class="text-cream/75 text-xs leading-relaxed">Spécialités belges artisanales au Petit Sablon.</p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/10 rounded-3xl p-6 text-center hover:bg-white/15 transition-colors sm:col-span-2 lg:col-span-1">
+                            <div class="text-3xl mb-3">🍫</div>
+                            <h3 class="font-serif text-lg font-bold text-[#F5D99B] mb-1.5">Pauses Gourmandes</h3>
+                            <p class="text-cream/75 text-xs leading-relaxed">Pralines, gaufres chaudes et cafés Belle Époque.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VALIDATION & BILLET D'EMBARQUEMENT PERSONNALISÉ -->
+                <div class="max-w-3xl mx-auto text-center">
+                    <div class="bg-white rounded-[2.5rem] p-8 sm:p-12 shadow-xl border border-softgold/30">
+                        <div class="text-4xl mb-4">❤️</div>
+                        <h3 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mb-4">
+                            Prête à embarquer avec moi ?
+                        </h3>
+                        <p class="text-charcoal/75 text-sm sm:text-base mb-8 max-w-lg mx-auto leading-relaxed">
+                            Clique sur le bouton ci-dessous pour valider officiellement notre escapade et révéler ton billet d'embarquement personnalisé.
+                        </p>
+
+                        <button id="accept-btn" onclick="acceptAdventure()" class="px-8 py-4 sm:px-10 sm:py-5 rounded-2xl bg-gradient-to-r from-burgundy via-burgundyLight to-softgold hover:opacity-95 text-white font-bold text-base sm:text-lg shadow-xl shadow-burgundy/25 transform transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
+                            Valider notre escapade ! ✈️❤️
+                        </button>
+
+                        <!-- BILLET D'EMBARQUEMENT POUR DEUX (RÉVÉLÉ AU CLIC) -->
+                        <div id="boarding-pass" class="hidden mt-10 text-left page-enter">
+                            <div class="ticket-cutout bg-gradient-to-br from-cream to-sand border-2 border-softgold/50 rounded-3xl shadow-xl overflow-hidden">
+                                <!-- En-tête du billet -->
+                                <div class="bg-burgundy text-white px-6 py-4 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-softgold text-lg">✦</span>
+                                        <span class="font-serif font-bold tracking-wider uppercase text-sm sm:text-base">Billet d'Embarquement VIP</span>
+                                    </div>
+                                    <span class="text-xs uppercase tracking-widest bg-white/15 px-3 py-1 rounded-full text-[#F5D99B]">Pour Deux ❤️</span>
+                                </div>
+
+                                <!-- Corps du billet -->
+                                <div class="p-6 sm:p-8 grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
+                                    <div>
+                                        <span class="block text-[11px] uppercase tracking-widest text-charcoal/50 font-semibold">Passagers</span>
+                                        <p class="font-serif text-xl font-bold text-charcoal mt-1">Toi & Moi</p>
+                                        <span class="text-xs text-burgundy font-medium">Classe Amoureux</span>
+                                    </div>
+
+                                    <div>
+                                        <span class="block text-[11px] uppercase tracking-widest text-charcoal/50 font-semibold">Itinéraire</span>
+                                        <p class="font-serif text-xl font-bold text-charcoal mt-1">Bruxelles & Pairi Daiza</p>
+                                        <span class="text-xs text-forest font-medium">Belgique • 3 Jours & 2 Nuits</span>
+                                    </div>
+
+                                    <div class="sm:text-right">
+                                        <span class="block text-[11px] uppercase tracking-widest text-charcoal/50 font-semibold">Statut</span>
+                                        <span class="inline-block mt-1 px-3.5 py-1.5 rounded-xl bg-forest text-white text-xs font-bold uppercase tracking-wider">
+                                            ✓ Escapade Validée
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Pied du billet -->
+                                <div class="border-t-2 border-dashed border-softgold/40 px-6 py-4 bg-white/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-charcoal/70">
+                                    <span>À prévoir : Chaussures confortables, sourire & appareil photo</span>
+                                    <span class="font-serif italic text-burgundy text-sm font-semibold">Je t'aime fort ❤️</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RETOUR NAVIGATION -->
+                <div class="text-center">
+                    <button onclick="navigateTo('overview')" class="px-6 py-3 rounded-2xl bg-white hover:bg-sand text-charcoal font-semibold text-sm border border-softgold/30 transition-colors cursor-pointer">
+                        ← Revoir le programme complet
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PIED DE PAGE DISCRET -->
+        <footer class="text-center text-charcoal/45 text-xs pt-4">
+            Préparé avec tout mon amour rien que pour toi • 3 Jours en Belgique ❤️
+        </footer>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SCRIPTS INTERACTIFS                                                   -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * Ouvre l'enveloppe d'accueil, lance une pluie de confettis dorés, bordeaux et rose
+         * et dévoile la vue d'ensemble du voyage.
+         */
+        function unveilSurprise() {
+            const envelopeBox = document.getElementById('envelope-box');
+            const introOverlay = document.getElementById('intro-overlay');
+            const mainExperience = document.getElementById('main-experience');
+
+            triggerCelebrationConfetti();
+            envelopeBox.classList.add('envelope-opened');
+
+            setTimeout(() => {
+                introOverlay.style.opacity = '0';
+                setTimeout(() => {
+                    introOverlay.classList.add('hidden');
+                    mainExperience.classList.remove('hidden');
+                    requestAnimationFrame(() => {
+                        mainExperience.classList.remove('opacity-0');
+                        handleScrollReveal();
+                    });
+                }, 650);
+            }, 450);
+        }
+
+        /**
+         * Bascule entre les différentes pages / vues :
+         * 'overview' (Résumé), 'day1', 'day2', 'day3', 'ticket'
+         */
+        function navigateTo(viewId) {
+            // Masquer toutes les pages
+            document.querySelectorAll('.page-view').forEach(view => {
+                view.classList.add('hidden');
+            });
+
+            // Afficher la page ciblée
+            const targetView = document.getElementById(`view-${viewId}`);
+            if (targetView) {
+                targetView.classList.remove('hidden');
+            }
+
+            // Mettre à jour l'état actif des boutons de la barre de navigation
+            document.querySelectorAll('.nav-pill').forEach(pill => {
+                pill.classList.remove('bg-burgundy', 'text-white', 'shadow-sm');
+                pill.classList.add('text-charcoal/80', 'hover:bg-sand');
+            });
+
+            const activePill = document.getElementById(`nav-${viewId}`);
+            if (activePill) {
+                activePill.classList.remove('text-charcoal/80', 'hover:bg-sand');
+                activePill.classList.add('bg-burgundy', 'text-white', 'shadow-sm');
+            }
+
+            // Remonter en douceur en haut de la page
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            handleScrollReveal();
+        }
+
+        /**
+         * Valide l'escapade, révèle le billet d'embarquement personnalisé
+         * et déclenche une double salve de confettis.
+         */
+        function acceptAdventure() {
+            const btn = document.getElementById('accept-btn');
+            const boardingPass = document.getElementById('boarding-pass');
+
+            btn.innerHTML = "Escapade validée ! Billet émis ✨🥂";
+            btn.classList.remove('from-burgundy', 'via-burgundyLight', 'to-softgold');
+            btn.classList.add('bg-forest');
+
+            boardingPass.classList.remove('hidden');
+            boardingPass.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            triggerCelebrationConfetti();
+            setTimeout(triggerCelebrationConfetti, 450);
+        }
+
+        /**
+         * Lance les confettis aux couleurs bordeaux, or doux et rose romantique
+         */
+        function triggerCelebrationConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 85,
+                    origin: { y: 0.6 },
+                    colors: ['#6E2639', '#C69C53', '#F5D99B', '#F4A6B8', '#FFFFFF']
+                });
+            }
+        }
+
+        /**
+         * Révèle progressivement les éléments au défilement
+         */
+        function handleScrollReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            const windowHeight = window.innerHeight;
+
+            reveals.forEach(item => {
+                const top = item.getBoundingClientRect().top;
+                if (top < windowHeight - 60) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScrollReveal);
+    </script>
+</body>
+</html>
